@@ -2,6 +2,7 @@
 
 use App\Models\ReviewAssignment;
 use App\Models\ReviewRelationWeight;
+use App\Services\ReviewSummaryRecalculator;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
@@ -23,6 +24,7 @@ new #[Layout('layouts.app')] class extends Component
         ]);
 
         ReviewRelationWeight::create($validated);
+        app(ReviewSummaryRecalculator::class)->recalculateAll();
 
         session()->flash('success', 'Review relation weight created successfully.');
 

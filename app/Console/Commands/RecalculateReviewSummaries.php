@@ -2,8 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\ReviewAssignment;
-use App\Services\ReviewScoreCalculator;
+use App\Services\ReviewSummaryRecalculator;
 use Illuminate\Console\Command;
 
 class RecalculateReviewSummaries extends Command
@@ -12,23 +11,12 @@ class RecalculateReviewSummaries extends Command
 
     protected $description = 'Recalculate review summaries using current relation weights.';
 
-    public function handle(ReviewScoreCalculator $calculator): int
+    public function handle(ReviewSummaryRecalculator $recalculator): int
     {
-        $count = 0;
-
-        ReviewAssignment::query()
-            ->select(['review_period_id', 'reviewee_id'])
-            ->when($this->option('period_id'), fn ($query, $periodId) => $query->where('review_period_id', $periodId))
-            ->when($this->option('reviewee_id'), fn ($query, $revieweeId) => $query->where('reviewee_id', $revieweeId))
-            ->distinct()
-            ->orderBy('review_period_id')
-            ->orderBy('reviewee_id')
-            ->chunk(100, function ($assignments) use ($calculator, &$count) {
-                foreach ($assignments as $assignment) {
-                    $calculator->recalculateSummary($assignment->review_period_id, $assignment->reviewee_id);
-                    $count++;
-                }
-            });
+        $count = $recalculator->recalculateAll(
+            $this->option('period_id') ? (int) $this->option('period_id') : null,
+            $this->option('reviewee_id') ? (int) $this->option('reviewee_id') : null,
+        );
 
         $this->info("Recalculated {$count} review summaries.");
 

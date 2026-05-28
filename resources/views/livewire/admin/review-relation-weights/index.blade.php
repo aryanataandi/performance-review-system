@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\ReviewRelationWeight;
+use App\Services\ReviewSummaryRecalculator;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
@@ -19,6 +20,7 @@ new #[Layout('layouts.app')] class extends Component
     public function delete(int $id): void
     {
         ReviewRelationWeight::findOrFail($id)->delete();
+        app(ReviewSummaryRecalculator::class)->recalculateAll();
 
         session()->flash('success', 'Review relation weight deleted successfully.');
     }

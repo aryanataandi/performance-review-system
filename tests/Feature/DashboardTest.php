@@ -9,11 +9,12 @@ use App\Models\Position;
 use App\Models\Question;
 use App\Models\ReviewAssignment;
 use App\Models\ReviewPeriod;
+use App\Models\ReviewRelationWeight;
 use App\Models\ReviewResponse;
 use App\Models\User;
 use App\Services\ReviewScoreCalculator;
-use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\ReviewRelationWeightSeeder;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -84,6 +85,56 @@ class DashboardTest extends TestCase
             ->assertSee('Reviewed Employee')
             ->assertSee('People Operations')
             ->assertSee('4.50');
+    }
+
+    public function test_dashboard_displays_weighted_final_score_from_relation_weights(): void
+    {
+        ReviewRelationWeight::create([
+            'reviewer_relation' => ReviewAssignment::RELATION_MANAGER,
+            'weight' => 50,
+            'is_active' => true,
+        ]);
+        ReviewRelationWeight::create([
+            'reviewer_relation' => ReviewAssignment::RELATION_PEER,
+            'weight' => 30,
+            'is_active' => true,
+        ]);
+        ReviewRelationWeight::create([
+            'reviewer_relation' => ReviewAssignment::RELATION_SELF,
+            'weight' => 20,
+            'is_active' => true,
+        ]);
+
+        $department = Department::create(['name' => 'Engineering']);
+        $position = Position::create([
+            'department_id' => $department->id,
+            'name' => 'Backend Engineer',
+        ]);
+        $reviewee = User::factory()->create([
+            'name' => 'Weighted Employee',
+            'position_id' => $position->id,
+        ]);
+        $period = ReviewPeriod::create([
+            'name' => 'Q2 2026 Review',
+            'start_date' => '2026-04-01',
+            'end_date' => '2026-06-30',
+            'status' => ReviewPeriod::STATUS_DRAFT,
+        ]);
+
+        $this->createCompletedReviewForRelation($period, $reviewee, ReviewAssignment::RELATION_MANAGER, 5);
+        $this->createCompletedReviewForRelation($period, $reviewee, ReviewAssignment::RELATION_PEER, 3);
+        $this->createCompletedReviewForRelation($period, $reviewee, ReviewAssignment::RELATION_SELF, 4);
+
+        app(ReviewScoreCalculator::class)->recalculateSummary($period->id, $reviewee->id);
+
+        $this->actingAs($reviewee)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Weighted Employee')
+            ->assertSee('5.00')
+            ->assertSee('3.00')
+            ->assertSee('4.00')
+            ->assertSee('4.20');
     }
 
     public function test_dashboard_export_excel_can_be_downloaded(): void
@@ -218,6 +269,13 @@ class DashboardTest extends TestCase
                 'status' => ReviewPeriod::STATUS_DRAFT,
             ],
         );
+        $this->createCompletedReviewForRelation($period, $reviewee, ReviewAssignment::RELATION_PEER, $score);
+
+        app(ReviewScoreCalculator::class)->recalculateSummary($period->id, $reviewee->id);
+    }
+
+    private function createCompletedReviewForRelation(ReviewPeriod $period, User $reviewee, string $relation, float $score): void
+    {
         $competency = Competency::firstOrCreate(['name' => 'Ownership']);
         $question = Question::firstOrCreate(
             ['question' => 'Takes ownership of outcomes.'],
@@ -230,9 +288,9 @@ class DashboardTest extends TestCase
         );
         $assignment = ReviewAssignment::create([
             'review_period_id' => $period->id,
-            'reviewer_id' => User::factory()->create()->id,
+            'reviewer_id' => $relation === ReviewAssignment::RELATION_SELF ? $reviewee->id : User::factory()->create()->id,
             'reviewee_id' => $reviewee->id,
-            'relation' => ReviewAssignment::RELATION_PEER,
+            'relation' => $relation,
             'status' => ReviewAssignment::STATUS_COMPLETED,
         ]);
 
@@ -242,7 +300,5 @@ class DashboardTest extends TestCase
             'score' => $score,
             'comment' => 'Reviewed.',
         ]);
-
-        app(ReviewScoreCalculator::class)->recalculateSummary($period->id, $reviewee->id);
     }
 }
