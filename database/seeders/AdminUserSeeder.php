@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\DummyPassword;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -16,7 +17,7 @@ class AdminUserSeeder extends Seeder
                 'name' => 'Ryan',
                 'username' => 'aryanata_andi',
                 'email_verified_at' => now(),
-                'password' => Hash::make('valarmorghulis'),
+                'password' => Hash::make(DummyPassword::value()),
             ]
         );
 

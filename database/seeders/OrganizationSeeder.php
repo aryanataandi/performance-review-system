@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Department;
 use App\Models\Position;
 use App\Models\User;
+use App\Support\DummyPassword;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
@@ -54,12 +55,12 @@ class OrganizationSeeder extends Seeder
             ['name' => 'Employee One', 'username' => 'employee_one', 'email' => 'employee.one@example.com', 'role' => 'employee', 'position' => 'Backend Engineer'],
             ['name' => 'Employee Two', 'username' => 'employee_two', 'email' => 'employee.two@example.com', 'role' => 'employee', 'position' => 'Frontend Engineer'],
             ['name' => 'Employee Three', 'username' => 'employee_three', 'email' => 'employee.three@example.com', 'role' => 'employee', 'position' => 'Product Designer'],
-            ['name' => 'Kunto', 'username' => 'kunto', 'email' => 'kunto@medify.id', 'role' => 'manager', 'position' => 'Maintenance Manager', 'password' => 'valarmorghulis'],
-            ['name' => 'Yayak', 'username' => 'yayak', 'email' => 'yayak@medify.id', 'role' => 'employee', 'position' => 'Senior Maintenance Programmer', 'password' => 'valarmorghulis'],
-            ['name' => 'Fahmy', 'username' => 'fahmy', 'email' => 'fahmy@medify.id', 'role' => 'employee', 'position' => 'Senior Maintenance Programmer', 'password' => 'valarmorghulis'],
-            ['name' => 'Edo', 'username' => 'edo', 'email' => 'edo@medify.id', 'role' => 'employee', 'position' => 'Junior Maintenance Programmer', 'password' => 'valarmorghulis'],
-            ['name' => 'Bintang', 'username' => 'bintang', 'email' => 'bintang@medify.id', 'role' => 'employee', 'position' => 'Junior Maintenance Programmer', 'password' => 'valarmorghulis'],
-            ['name' => 'Aziiz', 'username' => 'aziiz', 'email' => 'aziiz@medify.id', 'role' => 'employee', 'position' => 'Junior Maintenance Programmer', 'password' => 'valarmorghulis'],
+            ['name' => 'Kunto', 'username' => 'kunto', 'email' => 'kunto@medify.id', 'role' => 'manager', 'position' => 'Maintenance Manager', 'password' => DummyPassword::value()],
+            ['name' => 'Yayak', 'username' => 'yayak', 'email' => 'yayak@medify.id', 'role' => 'employee', 'position' => 'Senior Maintenance Programmer', 'password' => DummyPassword::value()],
+            ['name' => 'Fahmy', 'username' => 'fahmy', 'email' => 'fahmy@medify.id', 'role' => 'employee', 'position' => 'Senior Maintenance Programmer', 'password' => DummyPassword::value()],
+            ['name' => 'Edo', 'username' => 'edo', 'email' => 'edo@medify.id', 'role' => 'employee', 'position' => 'Junior Maintenance Programmer', 'password' => DummyPassword::value()],
+            ['name' => 'Bintang', 'username' => 'bintang', 'email' => 'bintang@medify.id', 'role' => 'employee', 'position' => 'Junior Maintenance Programmer', 'password' => DummyPassword::value()],
+            ['name' => 'Aziiz', 'username' => 'aziiz', 'email' => 'aziiz@medify.id', 'role' => 'employee', 'position' => 'Junior Maintenance Programmer', 'password' => DummyPassword::value()],
         ];
 
         foreach ($manualUsers as $manualUser) {
