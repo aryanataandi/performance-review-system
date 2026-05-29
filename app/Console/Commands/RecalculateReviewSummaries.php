@@ -9,7 +9,7 @@ class RecalculateReviewSummaries extends Command
 {
     protected $signature = 'reviews:recalculate-summaries {--period_id=} {--reviewee_id=}';
 
-    protected $description = 'Recalculate review summaries using current relation weights.';
+    protected $description = 'Recalculate review summaries using current relation weights and question weights.';
 
     public function handle(ReviewSummaryRecalculator $recalculator): int
     {

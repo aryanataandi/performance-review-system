@@ -32,9 +32,9 @@ class ReviewScoreCalculator
                 'subordinate_score' => $subordinateScore,
                 'final_score' => $finalScore,
                 'weight_breakdown' => [
-                    'weights' => $weights,
+                    'relation_weights' => $weights,
                     'scores' => $averages,
-                    'formula' => 'weighted_average_by_available_relation',
+                    'formula' => 'question_weighted_relation_average_then_relation_weighted_final_score',
                 ],
                 'status' => 'calculated',
             ],
@@ -45,11 +45,16 @@ class ReviewScoreCalculator
     {
         return DB::table('review_assignments')
             ->join('review_responses', 'review_assignments.id', '=', 'review_responses.review_assignment_id')
+            ->join('questions', 'review_responses.question_id', '=', 'questions.id')
             ->where('review_assignments.review_period_id', $periodId)
             ->where('review_assignments.reviewee_id', $revieweeId)
             ->where('review_assignments.status', ReviewAssignment::STATUS_COMPLETED)
             ->whereNotNull('review_responses.score')
-            ->select('review_assignments.relation', DB::raw('AVG(review_responses.score) as avg_score'))
+            ->where('questions.weight', '>', 0)
+            ->select(
+                'review_assignments.relation',
+                DB::raw('SUM(review_responses.score * questions.weight) / SUM(questions.weight) as avg_score'),
+            )
             ->groupBy('review_assignments.relation')
             ->pluck('avg_score', 'relation')
             ->map(fn ($score) => round((float) $score, 2))
